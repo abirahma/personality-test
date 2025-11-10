@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>اعرف شخصيتك — اختبار ممتع</title>
+  <meta name="description" content="اختبار تسلية بسيط يعرّفك على نمط شخصيتك من خلال مجموعة أسئلة قصيرة" />
+  <style>
+    :root{
+      --bg:#0b1220;--card:#111a2b;--muted:#93a0b3;--acc:#6ea8ff;--acc2:#29c36a;--warn:#f6c344;--err:#ff6b6b;
+      --text:#eaf0ff;--glow:#1b3b7a;--ring:#2a4b8a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(110,168,255,.18),transparent),
+                         radial-gradient(800px 400px at 10% 110%,rgba(41,195,106,.15),transparent),var(--bg);
+         color:var(--text);font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, "Noto Kufi Arabic", Arial}
+    .wrap{min-height:100%;display:grid;place-items:center;padding:24px}
+    .card{width:min(920px,100%);background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.00));
+          border:1px solid #1a2945;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+    header{padding:14px 22px;border-bottom:1px solid #1a2945;background:linear-gradient(180deg,#0f1830,#0d1528);display:flex;gap:12px;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:22px;letter-spacing:.5px}
+    header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+
+    .lang{display:flex;align-items:center;gap:8px}
+    select{background:#0f1a33;color:#fff;border:1px solid #1c2b4d;border-radius:8px;padding:6px 10px}
+
+    .content{padding:22px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}
+    .col{flex:1 1 280px}
+
+    .progress{height:10px;background:#0e1730;border:1px solid #1a2945;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--acc),#7dd3ff);transition:width .3s ease}
+    .step{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px}
+
+    .q{font-size:18px;margin:14px 0 12px}
+    .opts{display:grid;gap:10px}
+    .opt{background:#0f1a33;border:1px solid #1c2b4d;border-radius:12px;padding:12px 14px;cursor:pointer;transition:transform .05s, border-color .2s, background .2s}
+    .opt:hover{border-color:var(--ring)}
+    .opt.selected{outline:2px solid var(--ring);background:#0f1e3f}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    button{appearance:none;border:1px solid #284376;background:#112042;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}
+    button.primary{background:linear-gradient(180deg,#2b5dff,#2a4b8a);border-color:#2b5dff}
+    button.ghost{background:transparent}
+    button[disabled]{opacity:.6;cursor:not-allowed}
+
+    .result{display:none}
+    .pill{display:inline-flex;gap:8px;align-items:center;background:#0f1a33;border:1px solid #1c2b4d;border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px}
+
+    .meter{height:10px;background:#0e1730;border-radius:999px;border:1px solid #1a2945;overflow:hidden}
+    .meter > span{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),#8cf0b0)}
+
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    footer{padding:16px 22px;border-top:1px solid #1a2945;color:var(--muted);font-size:13px}
+    .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+    .badge{font-size:12px;background:#14274d;border:1px solid #1e3a8a;padding:4px 8px;border-radius:999px}
+    .typeTag{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;border:1px solid #2a4b8a;background:#0e1f3f;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="app">
+      <header>
+        <div>
+          <h1 id="hdrTitle">اعرف شخصيتك — اختبار ممتع</h1>
+          <p id="hdrSubtitle">أسئلة من الحياة اليومية — جاوب وشوف أقرب نمط لشخصيتك ✨</p>
+        </div>
+        <div class="lang">
+          <label id="langLabel">اللغة</label>
+          <select id="langSelect">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="row">
+          <div class="col">
+            <div class="progress" aria-label="progress"><div class="bar" id="bar"></div></div>
+            <div class="step"><span id="stepLabel">السؤال 1 من 8</span><span class="badge" id="timeHint">~ دقيقتين</span></div>
+
+            <div class="quiz" id="quiz">
+              <div class="q" id="qText">—</div>
+              <div class="opts" id="opts"></div>
+              <div class="actions">
+                <button class="ghost" id="backBtn" disabled>رجوع</button>
+                <button class="primary" id="nextBtn" disabled>التالي</button>
+              </div>
+              <p class="hint" id="hint">اختر أقرب إجابة لك، ولا تفكر كثيرًا 😉</p>
+            </div>
+
+            <div class="result" id="result">
+              <h2 style="margin:8px 0 0" id="resultTitle">نتيجتك:</h2>
+              <p id="typeTitle" style="margin:6px 0 14px;font-size:18px"></p>
+
+              <div class="grid" id="meters"></div>
+              <div style="margin-top:14px" id="desc"></div>
+
+              <div class="actions" style="margin-top:16px">
+                <button id="copyBtn">نسخ النتيجة</button>
+                <button id="restartBtn" class="primary">إعادة الاختبار</button>
+              </div>
+              <p class="hint" id="legal">للترفيه فقط — قد تختلف نتيجتك كل مرة حسب مزاجك اليوم 😄</p>
+            </div>
+          </div>
+
+          <div class="col" style="min-width:260px">
+            <div class="pill" style="margin-bottom:10px" id="typesPill">🎯 أنماط الاختبار</div>
+            <ul id="typesList" style="margin:0 0 14px 0; padding-inline-start:18px; color:var(--muted)"></ul>
+            <div class="pill" id="screenHint">💡 جرّب العرض على شاشة كبيرة لزاوية التخصص</div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <span id="footerTxt">صنع بحب لركن <strong>هندسة الكمبيوتر</strong> — يمكنك تعديل الأسئلة والنتائج من داخل الملف (بدون إنترنت)</span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // ————————————— حزم اللغات —————————————
+    const I18N = {
+      ar: {
+        dir:'rtl', lang:'ar',
+        hdrTitle:'اعرف شخصيتك — اختبار ممتع',
+        hdrSubtitle:'أسئلة من الحياة اليومية — جاوب وشوف أقرب نمط لشخصيتك ✨',
+        step:(i,n)=>`السؤال ${i} من ${n}`,
+        minutes:'~ دقيقتين',
+        next:'التالي', back:'رجوع', finish:'عرض النتيجة', hint:'اختر أقرب إجابة لك، ولا تفكر كثيرًا 😉',
+        resultTitle:'نتيجتك:', copy:'نسخ النتيجة', restart:'إعادة الاختبار',
+        typesPill:'🎯 أنماط الاختبار', screenHint:'💡 جرّب العرض على شاشة كبيرة لزاوية التخصص',
+        footer:'صنع بحب لركن <strong>هندسة الكمبيوتر</strong> — يمكنك تعديل الأسئلة والنتائج من داخل الملف (بدون إنترنت)',
+        types:{
+          CRE:{name:'المبدع', text:'خيالك واسع، تحب تبني أفكار جديدة وتجارب مختلفة. يناسبك التصميم والتجربة والنماذج السريعة.'},
+          ANA:{name:'المنطقي', text:'تحب التحليل وحل المشكلات بهدوء. يناسبك تحليل البيانات والخوارزميات.'},
+          ORG:{name:'المنظّم', text:'مرتب وتفاصيلك دقيقة. يناسبك التخطيط وإدارة المشاريع وجودة البرمجيات.'},
+          LDR:{name:'القائد', text:'تجمع الفريق وتدفعه للإنجاز. يناسبك قيادة الفرق والتواصل.'},
+          ADV:{name:'المغامر', text:'تعشق التجربة السريعة والتعلم بالممارسة. يناسبك الأجهزة المدمجة والروبوتات.'}
+        },
+        questions:[
+          { q: 'لما تصحى من النوم أول شيء تسويه؟', a:[
+            {t:'أفتح الجوال أشوف الإشعارات', m:{ADV:2}},
+            {t:'أبدأ يومي بريوق مرتب وقهوة', m:{ANA:1, ORG:1}},
+            {t:'أرتب الغرفة وأخطط ليومي', m:{ORG:2}},
+            {t:'أجلس أفكر وأتخيل أحداث اليوم', m:{CRE:2}}
+          ]},
+          { q: 'لو أصدقاؤك قرروا يطلعون فجأة، وش ردّك؟', a:[
+            {t:'أكيد أجي! أحب التلقائية', m:{ADV:2}},
+            {t:'أسأل وين؟ ومتى؟ وأحسب الوقت', m:{ANA:2}},
+            {t:'خلوني أرتب أموري وأرد لكم', m:{ORG:2}},
+            {t:'يمكن أعتذر إذا كان مو مخطط له', m:{ANA:1, ORG:1}}
+          ]},
+          { q: 'في النقاشات، غالباً تكون؟', a:[
+            {t:'الشخص اللي يسمع أكثر ويتأمل', m:{ANA:2}},
+            {t:'اللي يطرح أفكار جديدة', m:{CRE:2}},
+            {t:'اللي ينظّم الحوار', m:{ORG:2}},
+            {t:'اللي يقود النقاش ويوصل للقرار', m:{LDR:2}}
+          ]},
+          { q: 'لو صار موقف غريب في يومك، وش تسوي عادة؟', a:[
+            {t:'أضحك عليه وأعتبره تجربة', m:{ADV:2}},
+            {t:'أحلّل ليش صار كذا', m:{ANA:2}},
+            {t:'أوثّقه أو أتكلم عنه في السوشيال', m:{CRE:2}},
+            {t:'أحتفظ فيه لنفسي وأتعلم منه', m:{ANA:1, ORG:1}}
+          ]},
+          { q: 'وقت الزعل، وش طريقتك؟', a:[
+            {t:'أنعزل شوي عشان أروق', m:{CRE:1, ANA:1}},
+            {t:'أتكلم مباشرة عن اللي مضايقني', m:{LDR:2}},
+            {t:'أكتب مشاعري أو أفرغها بفن', m:{CRE:2}},
+            {t:'أشغل نفسي بشيء مفيد', m:{ORG:2}}
+          ]},
+          { q: 'إذا صارت مشكلة، وش أول خطوة تسويها؟', a:[
+            {t:'أجرب حل سريع', m:{ADV:2}},
+            {t:'أفكر بهدوء وأقيم الوضع', m:{ANA:2}},
+            {t:'أطلب رأي شخص أثق فيه', m:{LDR:1, ANA:1}},
+            {t:'أتعامل معها بخطة وتنظيم', m:{ORG:2}}
+          ]},
+          { q: 'كيف تقضي يوم الإجازة المثالي؟', a:[
+            {t:'تجربة شيء جديد أو مغامرة', m:{ADV:2}},
+            {t:'جلسة هادية مع فيلم أو كتاب', m:{CRE:1, ANA:1}},
+            {t:'شغل بسيط في مشروع شخصي', m:{CRE:1, ORG:1}},
+            {t:'طلعة جماعية مع الناس', m:{LDR:2}}
+          ]},
+          { q: 'أقرب كلمة تصفك لما تكون بين الناس:', a:[
+            {t:'مبتكر ومليء بالأفكار', m:{CRE:2}},
+            {t:'واقعي ومنطقي', m:{ANA:2}},
+            {t:'منظم ومرتب', m:{ORG:2}},
+            {t:'اجتماعي وقيادي', m:{LDR:2}}
+          ]},
+        ]
+      },
+      en: {
+        dir:'ltr', lang:'en',
+        hdrTitle:'Find Your Personality — Fun Quiz',
+        hdrSubtitle:'Light everyday questions — answer and discover your style ✨',
+        step:(i,n)=>`Question ${i} of ${n}`,
+        minutes:'~ 2 minutes',
+        next:'Next', back:'Back', finish:'Show Result', hint:"Pick the closest answer — don't overthink 😉",
+        resultTitle:'Your Result:', copy:'Copy Result', restart:'Restart',
+        typesPill:'🎯 Personality Types', screenHint:'💡 Try showing this on a big screen at your booth',
+        footer:'Made with love for the <strong>Computer Engineering</strong> booth — you can edit questions & results inside this file (offline-friendly)',
+        types:{
+          CRE:{name:'The Creative', text:'Imaginative and experimental. You enjoy design, prototyping and trying fresh ideas.'},
+          ANA:{name:'The Analyst', text:'Calm, logical problem-solver. You enjoy data analysis and algorithms.'},
+          ORG:{name:'The Organizer', text:'Detail-oriented and structured. You enjoy planning, PM, and QA.'},
+          LDR:{name:'The Leader', text:'You energize teams and drive outcomes. Great at coordination and comms.'},
+          ADV:{name:'The Adventurer', text:'Hands-on and curious. You enjoy embedded, robotics, and hackathons.'}
+        },
+        questions:[
+          { q: "What's the first thing you do after waking up?", a:[
+            {t:'Check my phone', m:{ADV:2}},
+            {t:'Breakfast & coffee ritual', m:{ANA:1, ORG:1}},
+            {t:'Tidy my room and plan the day', m:{ORG:2}},
+            {t:'Sit and visualize the day', m:{CRE:2}}
+          ]},
+          { q: 'If friends plan a sudden hangout, you…', a:[
+            {t:"I'm in! I love spontaneity", m:{ADV:2}},
+            {t:'Ask where/when and estimate time', m:{ANA:2}},
+            {t:'Organize myself first then confirm', m:{ORG:2}},
+            {t:'Might decline if it’s unplanned', m:{ANA:1, ORG:1}}
+          ]},
+          { q: 'In discussions, you are usually…', a:[
+            {t:'The listener & observer', m:{ANA:2}},
+            {t:'The idea generator', m:{CRE:2}},
+            {t:'The facilitator/organizer', m:{ORG:2}},
+            {t:'The decision-driving lead', m:{LDR:2}}
+          ]},
+          { q: 'A weird moment happens in your day. You…', a:[
+            {t:'Laugh it off as an experience', m:{ADV:2}},
+            {t:'Analyze why it happened', m:{ANA:2}},
+            {t:'Document/share it on social', m:{CRE:2}},
+            {t:'Keep it, learn privately', m:{ANA:1, ORG:1}}
+          ]},
+          { q: 'When upset, your go-to response is…', a:[
+            {t:'Retreat a bit to cool down', m:{CRE:1, ANA:1}},
+            {t:'Talk openly about it', m:{LDR:2}},
+            {t:'Express via art/writing', m:{CRE:2}},
+            {t:'Focus on a useful task', m:{ORG:2}}
+          ]},
+          { q: 'When problems arise, first you…', a:[
+            {t:'Try a quick fix', m:{ADV:2}},
+            {t:'Think calmly and assess', m:{ANA:2}},
+            {t:'Ask a trusted person', m:{LDR:1, ANA:1}},
+            {t:'Handle it with a plan', m:{ORG:2}}
+          ]},
+          { q: 'Your ideal day off is…', a:[
+            {t:'Trying something new', m:{ADV:2}},
+            {t:'A calm movie/book session', m:{CRE:1, ANA:1}},
+            {t:'Progress on a side project', m:{CRE:1, ORG:1}},
+            {t:'A group outing', m:{LDR:2}}
+          ]},
+          { q: 'Among people, you’re mostly…', a:[
+            {t:'Inventive & full of ideas', m:{CRE:2}},
+            {t:'Practical & logical', m:{ANA:2}},
+            {t:'Organized & neat', m:{ORG:2}},
+            {t:'Social & leading', m:{LDR:2}}
+          ]},
+        ]
+      }
+    };
+
+    // ————————————— حالة التطبيق —————————————
+    let lang = 'ar';
+    let i = 0;                       // مؤشر السؤال الحالي
+    const scores = {CRE:0, ANA:0, ORG:0, LDR:0, ADV:0};
+    let selected = null;             // فهرس الإجابة الحالية
+    const history = new Map();       // سجل اختيارات المستخدم
+
+    // عناصر DOM
+    const $ = (id)=>document.getElementById(id);
+    const bar = $('bar');
+    const stepLabel = $('stepLabel');
+    const nextBtn = $('nextBtn');
+    const backBtn = $('backBtn');
+    const qText = $('qText');
+    const opts = $('opts');
+    const quizView = $('quiz');
+    const resultView = $('result');
+    const typeTitle = $('typeTitle');
+    const meters = $('meters');
+    const desc = $('desc');
+
+    const langSelect = $('langSelect');
+    langSelect.onchange = ()=> switchLang(langSelect.value);
+
+    function switchLang(l){
+      // إذا المستخدم بدأ، نعيد الضبط ببساطة
+      lang = l; resetAll(/*preserveLang*/true);
+      // تحديث اتجاه الصفحة
+      document.documentElement.lang = I18N[lang].lang;
+      document.documentElement.dir = I18N[lang].dir;
+      // تحديث النصوص الثابتة
+      $('hdrTitle').textContent = I18N[lang].hdrTitle;
+      $('hdrSubtitle').textContent = I18N[lang].hdrSubtitle;
+      $('timeHint').textContent = I18N[lang].minutes;
+      $('hint').textContent = I18N[lang].hint;
+      $('resultTitle').textContent = I18N[lang].resultTitle;
+      $('copyBtn').textContent = I18N[lang].copy;
+      $('restartBtn').textContent = I18N[lang].restart;
+      $('typesPill').textContent = I18N[lang].typesPill;
+      $('screenHint').textContent = I18N[lang].screenHint;
+      $('footerTxt').innerHTML = I18N[lang].footer;
+      // قائمة الأنماط الجانبية
+      renderTypesList();
+      render();
+    }
+
+    function renderTypesList(){
+      const t = I18N[lang].types; const ul = $('typesList'); ul.innerHTML = '';
+      Object.entries(t).forEach(([k,v])=>{
+        const li = document.createElement('li');
+        li.innerHTML = `${v.name} <span class="typeTag">${k}</span>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function render(){
+      const total = I18N[lang].questions.length;
+      stepLabel.textContent = I18N[lang].step(i+1,total);
+      bar.style.width = `${(i)/total*100}%`;
+
+      const {q, a} = I18N[lang].questions[i];
+      qText.textContent = q;
+      opts.innerHTML = '';
+      a.forEach((opt, idx)=>{
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.type = 'button';
+        b.textContent = opt.t;
+        if(selected === idx) b.classList.add('selected');
+        b.onclick = ()=>{ selected = idx; refreshSelect(); };
+        opts.appendChild(b);
+      });
+      backBtn.disabled = i===0;
+      nextBtn.disabled = selected===null;
+      nextBtn.textContent = (i < total-1) ? I18N[lang].next : I18N[lang].finish;
+      backBtn.textContent = I18N[lang].back;
+    }
+
+    function refreshSelect(){
+      [...opts.children].forEach((c,idx)=>{
+        c.classList.toggle('selected', idx===selected);
+      });
+      nextBtn.disabled = selected===null;
+    }
+
+    function applyAnswer(qIndex, choiceIndex){
+      const mapping = I18N[lang].questions[qIndex].a[choiceIndex].m;
+      Object.entries(mapping).forEach(([k,v])=>{ scores[k]+=v; });
+    }
+
+    function undoAnswer(qIndex, choiceIndex){
+      if(choiceIndex==null) return;
+      const mapping = I18N[lang].questions[qIndex].a[choiceIndex].m;
+      Object.entries(mapping).forEach(([k,v])=>{ scores[k]-=v; });
+    }
+
+    function showResult(){
+      bar.style.width = '100%';
+      quizView.style.display = 'none';
+      resultView.style.display = 'block';
+
+      const totalScore = Object.values(scores).reduce((a,b)=>a+b,0) || 1;
+      const perc = Object.fromEntries(Object.entries(scores).map(([k,v])=>[k, Math.round(v/totalScore*100)]));
+      const top = Object.entries(perc).sort((a,b)=>b[1]-a[1])[0][0];
+
+      typeTitle.innerHTML = `<strong style="font-size:22px">${I18N[lang].types[top].name}</strong> <span class="typeTag">${top}</span>`;
+
+      meters.innerHTML = '';
+      Object.keys(I18N[lang].types).forEach(k=>{
+        const line = document.createElement('div');
+        line.innerHTML = `<div style="display:flex;justify-content:space-between;margin:2px 2px 6px"><span>${I18N[lang].types[k].name}</span><span>${perc[k]}%</span></div>
+                          <div class="meter" role="meter" aria-valuenow="${perc[k]}" aria-valuemin="0" aria-valuemax="100"><span style="width:${perc[k]}%"></span></div>`;
+        meters.appendChild(line);
+      });
+
+      desc.innerHTML = `<p>${I18N[lang].types[top].text}</p>
+        <ul style="margin:8px 0 0; color:var(--muted)">
+          <li>${ lang==='ar' ? 'نصيحة: جرّب نشاطًا يعزز هذا الجانب هذا الأسبوع.' : 'Tip: Try one activity that strengthens this side of you this week.'}</li>
+          <li>${ lang==='ar' ? 'تلميح العرض: شارك النتيجة مع صاحبك وقارنوا النتائج.' : 'Booth tip: Compare your result with a friend.'}</li>
+        </ul>`;
+    }
+
+    function resetAll(){
+      i = 0; selected = null; history.clear();
+      for(const k of Object.keys(scores)) scores[k]=0;
+      quizView.style.display = 'block';
+      resultView.style.display = 'none';
+      renderTypesList();
+      render();
+    }
+
+    nextBtn.onclick = ()=>{
+      if(selected==null) return;
+      history.set(i, selected);
+      applyAnswer(i, selected);
+      if(i < I18N[lang].questions.length-1){
+        i++; selected = history.get(i) ?? null; render();
+      } else {
+        showResult();
+      }
+    };
+
+    backBtn.onclick = ()=>{
+      if(i===0) return;
+      if(history.has(i)) undoAnswer(i, history.get(i));
+      i--;
+      if(history.has(i)){
+        undoAnswer(i, history.get(i));
+        selected = history.get(i);
+      } else selected = null;
+      render();
+    };
+
+    $('restartBtn').onclick = resetAll;
+
+    $('copyBtn').onclick = ()=>{
+      const txt = `${$('typeTitle').textContent.trim()}\n${$('desc').innerText.trim()}`;
+      navigator.clipboard.writeText(txt).then(()=>{
+        $('copyBtn').textContent = (lang==='ar'?'✔︎ تم النسخ':'✔︎ Copied');
+        setTimeout(()=>$('copyBtn').textContent = I18N[lang].copy, 1500);
+      });
+    };
+
+    // بدء التشغيل
+    switchLang('ar');
+  </script>
+</body>
+</html>
